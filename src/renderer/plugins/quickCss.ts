@@ -1,26 +1,27 @@
-import type { Plugin } from "../plugins";
+import { store, type Plugin } from "../plugins";
 
-// Your own CSS, saved in localStorage. Edit it from the LarpClient panel (Ctrl+Shift+L).
-export const CSS_KEY = "larpclient:css";
+// Your own CSS, loaded after the theme.
+const css = store("css", "");
 let style: HTMLStyleElement | null = null;
-
-export function applyCss() {
-    if (!style) return;
-    style.textContent = localStorage.getItem(CSS_KEY) || "";
-}
+const apply = () => { if (style) style.textContent = css.get(); };
 
 export default {
     name: "QuickCSS",
-    description: "Load custom CSS into Discord",
+    description: "Load your own custom CSS into Discord",
     enabledByDefault: true,
     start() {
         style = document.createElement("style");
         style.id = "larpclient-quickcss";
         document.head.appendChild(style);
-        applyCss();
+        apply();
     },
-    stop() {
-        style?.remove();
-        style = null;
+    stop() { style?.remove(); style = null; },
+    settingsUi() {
+        const t = document.createElement("textarea");
+        t.className = "larp-input larp-code";
+        t.placeholder = "/* custom CSS */";
+        t.value = css.get();
+        t.oninput = () => { css.set(t.value); apply(); };
+        return t;
     }
 } satisfies Plugin;

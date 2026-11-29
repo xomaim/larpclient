@@ -14,11 +14,12 @@ export function initWebpack() {
         if (!chunk?.push) return false;
         chunk.push([[Symbol("larpclient")], {}, (r: any) => { wreq = r; }]);
         chunk.pop();
-        if (!wreq) return false;
+        // wait until Discord's core stores have loaded
+        if (!wreq || !findStore("UserStore")) return false;
         listeners.splice(0).forEach(cb => { try { cb(); } catch (e) { console.error("[LarpClient]", e); } });
         return true;
     };
-    const timer = setInterval(() => tryGrab() && clearInterval(timer), 100);
+    const timer = setInterval(() => tryGrab() && clearInterval(timer), 250);
 }
 
 export function find(filter: (exp: any) => boolean): any {
@@ -31,7 +32,7 @@ export function find(filter: (exp: any) => boolean): any {
             if (exp.default && filter(exp.default)) return exp.default;
             for (const key in exp) {
                 const v = exp[key];
-                if (v && typeof v === "object" && filter(v)) return v;
+                if (v && (typeof v === "object" || typeof v === "function") && filter(v)) return v;
             }
         } catch { }
     }
@@ -41,5 +42,25 @@ export function find(filter: (exp: any) => boolean): any {
 export const findByProps = (...props: string[]) =>
     find(m => typeof m === "object" && props.every(p => m[p] !== undefined));
 
-export const findStore = (name: string) =>
-    find(m => m?.getName?.() === name || m?.constructor?.displayName === name);
+const storeCache: Record<string, any> = {};
+export function findStore(name: string) {
+    return storeCache[name] ??= find(m => typeof m?.getName === "function" && m.getName() === name);
+}
+
+// Common Discord modules
+export const Stores = {
+    get User() { return findStore("UserStore"); },
+    get Message() { return findStore("MessageStore"); },
+    get Channel() { return findStore("ChannelStore"); },
+    get SelectedGuild() { return findStore("SelectedGuildStore"); },
+    get SelectedChannel() { return findStore("SelectedChannelStore"); },
+    get Permission() { return findStore("PermissionStore"); },
+    get Guild() { return findStore("GuildStore"); },
+    get Emoji() { return findStore("EmojiStore"); },
+    get Sticker() { return findStore("StickersStore"); }
+};
+
+let dispatcher: any;
+export function getDispatcher() {
+    return dispatcher ??= findByProps("dispatch", "subscribe", "unsubscribe");
+}

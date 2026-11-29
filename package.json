@@ -1,6 +1,6 @@
 {
     "name": "larpclient",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "LarpClient - a custom Discord desktop client (ideas borrowed from Vencord)",
     "license": "GPL-3.0-or-later",
     "private": true,
@@ -24,7 +24,8 @@
         ],
         "win": {
             "target": "nsis",
-            "artifactName": "LarpClient-Setup.exe"
+            "artifactName": "LarpClient-Setup.exe",
+            "icon": "build/icon.ico"
         },
         "linux": {
             "target": "AppImage"
@@ -33,10 +34,13 @@
             "target": "dmg"
         },
         "directories": {
-            "output": "release"
+            "output": "release",
+            "buildResources": "build"
         },
         "nsis": {
-            "oneClick": true
-        }
+            "oneClick": true,
+            "shortcutName": "LarpClient"
+        },
+        "icon": "build/icon.png"
     }
 }

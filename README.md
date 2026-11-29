@@ -16,9 +16,19 @@ pnpm package
 ```
 Output goes to `dist/`.
 
-## Use
-- Press **Ctrl+Shift+L** in the app to open the LarpClient panel (toggle plugins, custom CSS).
-- Discord telemetry (`/science`, `/metrics`) is blocked.
+## Download
+Get the installer: https://github.com/xomaim/larpclient/releases/download/latest/LarpClient-Setup.exe
+
+## Features
+- Themes (Midnight, Larp Purple, Ocean, Forest, Blood Red, Nord) + QuickCSS
+- Bigger emojis & stickers
+- FakeNitro (any emoji/sticker, sent as links if you don't have Nitro)
+- Message logger (deleted/edited messages stay visible)
+- Hidden channels list for the current server
+- Silent typing
+- Tray icon, minimize to tray, start with Windows
+- Telemetry blocked
+- Settings: Discord Settings -> "LarpClient", tray menu, or Ctrl+Shift+L
 
 ## Make a plugin
 Create `src/renderer/plugins/myPlugin.ts`:
