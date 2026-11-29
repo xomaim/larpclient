@@ -1,4 +1,5 @@
 import { register, startAll } from "./plugins";
+import blackProfiles from "./plugins/blackProfiles";
 import bigEmojis from "./plugins/bigEmojis";
 import fakeNitro from "./plugins/fakeNitro";
 import hiddenChannels from "./plugins/hiddenChannels";
@@ -10,7 +11,7 @@ import { initUi } from "./ui";
 import { initWebpack, onWebpackReady } from "./webpack";
 
 // Add new plugins here (order = order in settings)
-register(themes, quickCss, bigEmojis, fakeNitro, messageLogger, hiddenChannels, noTyping);
+register(themes, blackProfiles, quickCss, bigEmojis, fakeNitro, messageLogger, hiddenChannels, noTyping);
 
 console.log("%c[LarpClient] loaded", "color:#a855f7;font-weight:bold;font-size:14px");
 
