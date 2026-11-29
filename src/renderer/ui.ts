@@ -120,10 +120,15 @@ export function closeSettings() {
 // Add a "LarpClient" entry to Discord's own User Settings sidebar.
 function injectSidebar() {
     if (document.getElementById("larp-sidebar-item")) return;
-    // find a sidebar tab whose text is "My Account" (Discord settings)
-    const tabs = document.querySelectorAll<HTMLElement>('[role="tab"], [class*="item_"][class*="themed"], nav [class*="item"]');
-    for (const t of tabs) {
-        if (t.textContent?.trim() !== "My Account") continue;
+    // find the "Account" / "My Account" entry in Discord's settings sidebar.
+    // Take the outermost element whose whole text is exactly that label.
+    const labels = ["Account", "My Account"];
+    const all = document.querySelectorAll<HTMLElement>('[role="tab"], [role="button"], [role="link"], a, [class*="item"], [class*="Item"]');
+    for (let t of all) {
+        const txt = t.textContent?.trim() ?? "";
+        if (!labels.includes(txt)) continue;
+        while (t.parentElement && t.parentElement.textContent?.trim() === txt) t = t.parentElement;
+        if (!t.parentElement) continue;
         const item = document.createElement("div");
         item.id = "larp-sidebar-item";
         item.innerHTML = `<span style="background:#7c3aed;color:#fff;border-radius:4px;padding:0 5px;font-size:12px">L</span> LarpClient`;
