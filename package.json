@@ -23,13 +23,20 @@
             "package.json"
         ],
         "win": {
-            "target": "nsis"
+            "target": "nsis",
+            "artifactName": "LarpClient-Setup.exe"
         },
         "linux": {
             "target": "AppImage"
         },
         "mac": {
             "target": "dmg"
+        },
+        "directories": {
+            "output": "release"
+        },
+        "nsis": {
+            "oneClick": true
         }
     }
 }
