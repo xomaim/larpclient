@@ -11,14 +11,13 @@ A Discord client mod built on [Vencord](https://github.com/Vendicated/Vencord) (
 ```sh
 git clone https://github.com/xomaim/larpclient
 cd larpclient
-pnpm install --frozen-lockfile
+pnpm install
 pnpm build          # desktop build -> dist/
 pnpm inject         # patch it into your Discord install
 ```
 Restart Discord fully afterwards.
 
 ## Dev
-- `pnpm dev` – rebuild on file changes (then Ctrl+R in Discord)
 - `pnpm buildWeb` – browser extension / userscript build
 - `pnpm uninject` – remove from Discord
 - Custom plugins go in `src/userplugins/<name>/index.ts`
