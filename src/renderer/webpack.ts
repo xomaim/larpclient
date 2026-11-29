@@ -9,13 +9,15 @@ export function onWebpackReady(cb: () => void) {
 }
 
 export function initWebpack() {
+    const started = Date.now();
     const tryGrab = () => {
         const chunk = (window as any).webpackChunkdiscord_app;
         if (!chunk?.push) return false;
         chunk.push([[Symbol("larpclient")], {}, (r: any) => { wreq = r; }]);
         chunk.pop();
         // wait until Discord's core stores have loaded
-        if (!wreq || !findStore("UserStore")) return false;
+        if (!wreq?.c || Object.keys(wreq.c).length < 1000) return false;
+        if (!findStore("UserStore") && Date.now() - started < 20000) return false;
         listeners.splice(0).forEach(cb => { try { cb(); } catch (e) { console.error("[LarpClient]", e); } });
         return true;
     };
@@ -44,7 +46,14 @@ export const findByProps = (...props: string[]) =>
 
 const storeCache: Record<string, any> = {};
 export function findStore(name: string) {
-    return storeCache[name] ??= find(m => typeof m?.getName === "function" && m.getName() === name);
+    if (storeCache[name]) return storeCache[name];
+    const s = find(m => {
+        if (!m || typeof m !== "object") return false;
+        try { if (typeof m.getName === "function" && m.getName() === name) return true; } catch { }
+        return m.constructor?.displayName === name || m.constructor?.persistKey === name;
+    });
+    if (s) storeCache[name] = s;
+    return s;
 }
 
 // Common Discord modules

@@ -145,11 +145,10 @@ export function initUi() {
     document.head.appendChild(style);
 
     document.addEventListener("keydown", e => {
-        if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "l") root ? closeSettings() : openSettings();
-        else if (e.key === "Escape" && root) { e.stopPropagation(); closeSettings(); }
+        if (e.key === "Escape" && root) { e.stopPropagation(); closeSettings(); }
     }, true);
 
-    try { LarpNative.onOpenSettings(openSettings); } catch { }
+    try { LarpNative.onOpenSettings(() => root ? closeSettings() : openSettings()); } catch (e) { console.error("[LarpClient] bridge missing", e); }
 
     let pending = false;
     new MutationObserver(() => {

@@ -61,6 +61,15 @@ function createWindow() {
         win?.setTitle(title.replace(/Discord/g, "LarpClient"));
     });
 
+    // Ctrl+Shift+L handled by the app itself, so Discord can't swallow it
+    win.webContents.on("before-input-event", (e, input) => {
+        if (input.type === "keyDown" && input.control && input.shift && input.key.toLowerCase() === "l") {
+            e.preventDefault();
+            win?.webContents.send("larp:open-settings");
+        }
+        if (input.type === "keyDown" && input.key === "F12") win?.webContents.toggleDevTools();
+    });
+
     win.on("close", e => {
         if (!quitting && settings.minimizeToTray && tray) {
             e.preventDefault();
