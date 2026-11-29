@@ -1,25 +1,41 @@
 # LarpClient
 
-A Discord client mod built on [Vencord](https://github.com/Vendicated/Vencord) (GPL-3.0, see LICENSE).
+A custom Discord desktop client made with Node.js, pnpm and Electron.
+Some ideas (webpack hooking, module finders, plugins) come from
+[Vencord](https://github.com/Vendicated/Vencord), so this is GPL-3.0 too.
 
-## Requirements
-- Node.js 18+ (22 recommended)
-- pnpm (`npm i -g pnpm` or `corepack enable`)
-- Discord desktop app installed
-
-## Setup
+## Run
 ```sh
-git clone https://github.com/xomaim/larpclient
-cd larpclient
 pnpm install
-pnpm build          # desktop build -> dist/
-pnpm inject         # patch it into your Discord install
+pnpm start
 ```
-Restart Discord fully afterwards.
 
-## Dev
-- `pnpm buildWeb` – browser extension / userscript build
-- `pnpm uninject` – remove from Discord
-- Custom plugins go in `src/userplugins/<name>/index.ts`
+## Make an installer
+```sh
+pnpm package
+```
+Output goes to `dist/`.
 
-Original Vencord readme: README.vencord.md
+## Use
+- Press **Ctrl+Shift+L** in the app to open the LarpClient panel (toggle plugins, custom CSS).
+- Discord telemetry (`/science`, `/metrics`) is blocked.
+
+## Make a plugin
+Create `src/renderer/plugins/myPlugin.ts`:
+```ts
+import type { Plugin } from "../plugins";
+import { findByProps } from "../webpack";
+
+export default {
+    name: "MyPlugin",
+    description: "Does a thing",
+    start() { console.log("hi", findByProps("getCurrentUser")); },
+    stop() { }
+} satisfies Plugin;
+```
+Then add it to `register(...)` in `src/renderer/index.ts`.
+
+## Layout
+- `src/main` – Electron window (loads discord.com/app)
+- `src/preload` – injects the renderer into Discord's page
+- `src/renderer` – webpack helpers, plugin system, settings panel, plugins
